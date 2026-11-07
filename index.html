@@ -1559,6 +1559,11 @@ mark.hit{background:var(--gold); color:var(--ink); padding:0 2px; border-radius:
   line-height:1.55;
   margin-bottom:14px;
   min-height:60px;
+  transition:color .2s;
+}
+.oracle-card.oracle-thinking{
+  color:var(--starlight-dim);
+  animation:diceFlicker .9s ease-in-out infinite;
 }
 .tools-action-btn{
   width:100%;
@@ -4719,7 +4724,8 @@ window.__AETHRA_CHAT__ = {
   visitUrl: 'https://anthra-message-system.vercel.app/api/visit',
   adminUrl: 'https://anthra-message-system.vercel.app/api/admin',
   reactUrl: 'https://anthra-message-system.vercel.app/api/react',
-  trackSearchUrl: 'https://anthra-message-system.vercel.app/api/track-search'
+  trackSearchUrl: 'https://anthra-message-system.vercel.app/api/track-search',
+  oracleUrl: 'https://anthra-message-system.vercel.app/api/oracle'
 };
 </script>
 <script src="https://js.pusher.com/8.4/pusher.min.js"></script>
@@ -6206,21 +6212,75 @@ window.__AETHRA_CHAT__ = {
     'The threads of fate touch {name}. Remember: {traits}.',
     'Ask again in a different hour, but for now: {name} carries this — {traits}.'
   ];
-  function consultOracle(){
+
+  function pickOracleSubject(){
     var pool = surprisePool && surprisePool.length ? surprisePool : [];
     var races = getRaceData();
-    var card = document.getElementById('oracleCard');
-    if (races.length){
+    if (races.length && Math.random() < 0.55){
       var r = pick(races);
-      var tmpl = pick(ORACLE_TEMPLATES);
-      card.textContent = tmpl.replace('{name}', r.name).replace('{traits}', r.traits.toLowerCase());
-    } else if (pool.length){
-      var p = pick(pool);
-      card.textContent = 'The Oracle speaks of ' + p.label + ', and falls silent.';
-    } else {
-      card.textContent = 'The Oracle is silent tonight.';
+      return { name: r.name, kind: 'Race', traits: r.traits };
     }
+    if (pool.length){
+      var p = pick(pool);
+      return { name: p.label, kind: p.kind || 'Subject', traits: '' };
+    }
+    if (races.length){
+      var r2 = pick(races);
+      return { name: r2.name, kind: 'Race', traits: r2.traits };
+    }
+    return null;
   }
+
+  function oracleFallbackText(subject){
+    if (!subject) return 'The Oracle is silent tonight.';
+    var tmpl = pick(ORACLE_TEMPLATES);
+    if (subject.traits){
+      return tmpl.replace('{name}', subject.name).replace('{traits}', subject.traits.toLowerCase());
+    }
+    return 'The Oracle speaks of ' + subject.name + ', and falls silent.';
+  }
+
+  function consultOracle(){
+    var card = document.getElementById('oracleCard');
+    var btn = document.getElementById('oracleBtn');
+    var subject = pickOracleSubject();
+
+    if (!subject){
+      card.textContent = 'The Oracle is silent tonight.';
+      return;
+    }
+
+    if (!chatConfig || !chatConfig.oracleUrl){
+      card.textContent = oracleFallbackText(subject);
+      return;
+    }
+
+    btn.disabled = true;
+    card.classList.add('oracle-thinking');
+    card.textContent = 'The Oracle turns its gaze inward…';
+
+    fetch(chatConfig.oracleUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: subject.name, kind: subject.kind, traits: subject.traits })
+    })
+      .then(function(res){
+        if (!res.ok) return res.json().then(function(b){ throw new Error(b.error || 'Oracle error'); });
+        return res.json();
+      })
+      .then(function(data){
+        card.classList.remove('oracle-thinking');
+        card.textContent = data.text || oracleFallbackText(subject);
+      })
+      .catch(function(){
+        card.classList.remove('oracle-thinking');
+        card.textContent = oracleFallbackText(subject);
+      })
+      .finally(function(){
+        btn.disabled = false;
+      });
+  }
+
   function initOracle(){
     document.getElementById('oracleBtn').addEventListener('click', consultOracle);
   }
