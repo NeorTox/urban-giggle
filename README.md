@@ -13,7 +13,7 @@ A reference codex for *Aethra* — an original high-fantasy world spanning four 
 
 ## Codex structure
 
-The site now has **22 navigable Parts**: the original fourteen Parts remain in place, followed by eight additive supplements.
+The site now has **23 navigable Parts**: the original fourteen Parts remain in place, followed by eight additive supplements plus the restored Book XI and its later Frost-Spire character-lore update.
 
 ### Original core codex · Parts I–XIV
 
@@ -36,7 +36,7 @@ The site now has **22 navigable Parts**: the original fourteen Parts remain in p
 - **XXI — The Eight Great Expansions:** the framework for Volumes VIII–XV.
 - **XXII — The Cities of Aethra:** twenty capital, capital-region and mobile-seat dossiers.
 
-## Canon and editorial status
+- **XXIII — The Age of Rifts and Frost-Spire:** restored Book XI chronicle, Aethelgard frontier history, Rift-Wars, Concordat and Coven, Seraphina, Xar’Koth, continental political and military register, and later Wendigo-King/Elias expedition developments.\n\n## Canon and editorial status
 
 The new material distinguishes established source records from proposed development and unresolved author decisions. Proposed cultural details, city interpretations and institutional suggestions are not silently promoted to canon. Ambiguous capital labels, historical distinctions, realm boundaries and other continuity questions are preserved rather than normalised without approval.
 

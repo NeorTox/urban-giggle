@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aethra-codex-v5';
+const CACHE_NAME = 'aethra-codex-v6';
 const PRECACHE_URLS = [
   './',
   './index.html',
