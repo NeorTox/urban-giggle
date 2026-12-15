@@ -2,14 +2,18 @@
   "id": "/",
   "name": "The Tapestry of Aethra",
   "short_name": "Aethra",
-  "description": "A reference codex for the world of Aethra.",
+  "description": "An expanded Aethra reference codex covering its four realms, eight continents, twenty polities, Arcadia, peoples, trade, ecology, languages, histories, faiths and cities.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d0e18",
   "theme_color": "#0d0e18",
   "orientation": "portrait-primary",
-  "categories": ["books", "entertainment", "reference"],
+  "categories": [
+    "books",
+    "entertainment",
+    "reference"
+  ],
   "icons": [
     {
       "src": "./icon-192.png",
