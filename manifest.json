@@ -2,7 +2,7 @@
   "id": "/",
   "name": "The Tapestry of Aethra",
   "short_name": "Aethra",
-  "description": "A reference codex for the world of Aethra.",
+  "description": "An expanded reference codex for the world of Aethra: its realms, continents, peoples, polities, histories, languages, faiths and cities.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
