@@ -27,7 +27,7 @@ The site now has **22 navigable Parts**: the original fourteen Parts remain in p
 
 ### New lore supplements · Parts XV–XXII
 
-- **XV — The National Systems Atlas:** geography, government, law, public life, infrastructure, economy, Arcadia in daily life, peoples, ecology and continuity.
+- **XV — The National Systems Atlas:** a navigable 21-topic systems expansion, including all eight continental atlases, political divisions, public institutions, law, trade routes, currencies, Arcadia, migration, faith, military systems, languages, ecology, the Four Realms, archaeology, continuity and the national gazetteer.
 - **XVI — The Twenty Polities:** expanded national dossiers for all twenty political divisions.
 - **XVII — The Deeper Tapestry:** proposed cultural memory, daily life and local identity across the polities.
 - **XVIII — The Elder Ages:** a source-conscious historical chronicle and continuity register.
@@ -40,7 +40,7 @@ The site now has **22 navigable Parts**: the original fourteen Parts remain in p
 
 The new material distinguishes established source records from proposed development and unresolved author decisions. Proposed cultural details, city interpretations and institutional suggestions are not silently promoted to canon. Ambiguous capital labels, historical distinctions, realm boundaries and other continuity questions are preserved rather than normalised without approval.
 
-The supplements are an integrated reference layer, not a claim that every page of the 827-page master source has been reproduced verbatim.
+The National Systems Atlas now follows the source supplement's 21-topic structure and gives all eight continents dedicated geographic treatment. The supplements are an integrated reference layer, not a claim that every page of the 827-page master source has been reproduced verbatim.
 
 ## Navigation and use
 
