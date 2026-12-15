@@ -3944,7 +3944,7 @@ html[data-theme="day"] .toast{background:#efe6c9; color:var(--ink);}
 <p><strong>Rift-Monster:</strong> A creature that spawns from planar tears.</p>
 <p><strong>Time-Horror:</strong> A monster that ages its prey to death.</p>
 <h2 id="quick-reference-index-all-regions">Quick-Reference Index (All Regions)</h2>
-<h3 id="azerim">Azerim</h3>
+<h3 id="flora-azerim">Azerim</h3>
 <p><strong>Flora:</strong> Sunblossom Flowers, Alderwood Trees, Shadow-Vine, Maw-Thorn</p>
 <p><strong>Fauna:</strong> Alderkeep War-Horses, Shadow-Hounds, Golden Griffins, Maw-Spiders</p>
 <p><strong>Monsters:</strong> Shadow-Stalkers, Maw-Terror, Sun-Wraith</p>
@@ -3952,27 +3952,27 @@ html[data-theme="day"] .toast{background:#efe6c9; color:var(--ink);}
 <p><strong>Flora:</strong> Abyssal Coral, Kelp-Trees, Pearl-Shrubs, Night-Bloom Algae</p>
 <p><strong>Fauna:</strong> Leviathan-Whales, Coral-Dragons, Trench-Sharks, Song-Fish</p>
 <p><strong>Monsters:</strong> Kraken, Abyssal-Serpent, Siren-Shadow</p>
-<h3 id="shattered-reach">Shattered Reach</h3>
+<h3 id="flora-shattered-reach">Shattered Reach</h3>
 <p><strong>Flora:</strong> Cloud-Flowers, Sky-Vines, Storm-Moss, Feather-Leaves</p>
 <p><strong>Fauna:</strong> Cloud-Serpents, Sky-Bears, Lightning-Eagles, Air-Sprites</p>
 <p><strong>Monsters:</strong> Sky-Giant, Storm-Raven, Void-Dragon</p>
-<h3 id="verdantia">Verdantia</h3>
+<h3 id="flora-verdantia">Verdantia</h3>
 <p><strong>Flora:</strong> Ironwood Trees, Spore-Caps, Venom-Flowers, Root-Vines</p>
 <p><strong>Fauna:</strong> Wood-Stalkers, Giant Sloths, Tree-Dragons, Bioluminescent Beetles</p>
 <p><strong>Monsters:</strong> Plant-Horror, Spore-Monster, Verdant-Abomination</p>
-<h3 id="sol-kharum">Sol-Kharum</h3>
+<h3 id="flora-sol-kharum">Sol-Kharum</h3>
 <p><strong>Flora:</strong> Cactus-Trees, Sun-Orchids, Sand-Grass, Glass-Palms</p>
 <p><strong>Fauna:</strong> Sand-Wyrms, Desert-Griffins, Sand-Runners, Dune-Scorpions</p>
 <p><strong>Monsters:</strong> Sun-Wraith, Glass-Golem, Desert-Horror</p>
-<h3 id="frost-spire">Frost-Spire</h3>
+<h3 id="flora-frost-spire">Frost-Spire</h3>
 <p><strong>Flora:</strong> Ice-Flowers, Frost-Moss, Glacier-Vines, Crystal-Trees</p>
 <p><strong>Fauna:</strong> Ice-Bears, Snow-Cats, Glacier-Wyrms, Ice-Wolves</p>
 <p><strong>Monsters:</strong> Wendigo, Frost-Giant, Ice-Horror</p>
-<h3 id="iron-wastes">Iron Wastes</h3>
+<h3 id="flora-iron-wastes">Iron Wastes</h3>
 <p><strong>Flora:</strong> Iron-Grass, Obsidian-Flowers, Smoke-Vines, Magma-Moss</p>
 <p><strong>Fauna:</strong> Iron-Hounds, Magma-Serpents, Forge-Beetles, Cinder-Hawks</p>
 <p><strong>Monsters:</strong> Magma-Golem, Iron-Horror, Volcanic-Dragon</p>
-<h3 id="aethelgard">Aethelgard</h3>
+<h3 id="flora-aethelgard">Aethelgard</h3>
 <p><strong>Flora:</strong> Star-Flowers, Void-Vines, Time-Trees, Rift-Grass</p>
 <p><strong>Fauna:</strong> Astral-Wolves, Cosmic-Beasts, Void-Serpents, Chrono-Avians</p>
 <p><strong>Monsters:</strong> Void-Horror, Rift-Monster, Time-Horror</p>
@@ -5153,9 +5153,20 @@ window.__AETHRA_CHAT__ = {
 
   /* ---------------- search ---------------- */
   var searchIndex = [];
+  function normalizeSearchText(value){
+    return String(value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\\u0300-\\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
   function buildSearchIndex(){
+    // Rebuild from the actual panels so added or revised lore is always indexed.
+    searchIndex = [];
     var counter = 0;
-    parts.forEach(function(p){
+    parts.forEach(function(p, partOrder){
       var panel = document.getElementById('panel-' + p.id);
       if (!panel) return;
       var nodes = panel.querySelectorAll('h2, h3, h4, p, li');
@@ -5169,12 +5180,33 @@ window.__AETHRA_CHAT__ = {
         searchIndex.push({
           partId: p.id,
           partName: p.name,
+          partRoman: p.roman,
+          partOrder: partOrder,
           elId: n.id,
           tag: n.tagName,
-          text: text
+          text: text,
+          normalizedText: normalizeSearchText(text)
         });
       });
     });
+  }
+
+  function scoreSearchResult(entry, query, tokens){
+    var haystack = entry.normalizedText || normalizeSearchText(entry.text);
+    var score = 0;
+    var position = haystack.indexOf(query);
+    if (position === 0) score += 100;
+    else if (position > 0) score += Math.max(10, 75 - Math.min(position, 65));
+    else score += 8 * tokens.length;
+
+    if (entry.tag === 'H2') score += 34;
+    else if (entry.tag === 'H3') score += 30;
+    else if (entry.tag === 'H4') score += 26;
+
+    // The new supplements should not be starved by older, earlier chapters.
+    if (entry.partOrder >= 14) score += 12;
+    if (entry.partOrder >= 14 && (entry.tag === 'H2' || entry.tag === 'H3')) score += 5;
+    return score;
   }
 
   function escapeHtml(s){
@@ -5233,12 +5265,22 @@ window.__AETHRA_CHAT__ = {
       searchResults.innerHTML = '';
       return;
     }
-    var matches = [];
-    for (var i = 0; i < searchIndex.length && matches.length < 24; i++){
-      if (searchIndex[i].text.toLowerCase().indexOf(q) !== -1){
-        matches.push(searchIndex[i]);
-      }
-    }
+    var normalizedQuery = normalizeSearchText(q);
+    var queryTokens = normalizedQuery.split(/\\s+/).filter(Boolean);
+    var matches = searchIndex.filter(function(entry){
+      var haystack = entry.normalizedText || normalizeSearchText(entry.text);
+      if (haystack.indexOf(normalizedQuery) !== -1) return true;
+      return queryTokens.length > 1 && queryTokens.every(function(token){
+        return haystack.indexOf(token) !== -1;
+      });
+    }).map(function(entry){
+      return {
+        entry: entry,
+        score: scoreSearchResult(entry, normalizedQuery, queryTokens)
+      };
+    }).sort(function(a, b){
+      return b.score - a.score || b.entry.partOrder - a.entry.partOrder;
+    }).slice(0, 40).map(function(result){ return result.entry; });
     searchResults.innerHTML = '';
     if (matches.length === 0){
       searchResults.innerHTML = '<div class="sr-empty">The archives hold no such lore… yet.</div>';

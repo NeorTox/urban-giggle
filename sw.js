@@ -1,4 +1,4 @@
-const CACHE_NAME = 'aethra-codex-v4';
+const CACHE_NAME = 'aethra-codex-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -38,6 +38,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  const isPageRequest = req.mode === 'navigate' ||
+    url.pathname.endsWith('/index.html') ||
+    url.pathname === '/';
+
   event.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)
@@ -49,7 +53,10 @@ self.addEventListener('fetch', (event) => {
           return resp;
         })
         .catch(() => cached);
-      return cached || network;
+
+      // Always check the network for HTML so a published codex update appears
+      // on the next page load; retain cached HTML as the offline fallback.
+      return isPageRequest ? network.then((resp) => resp || cached) : (cached || network);
     })
   );
 });
